@@ -216,3 +216,25 @@ This repository is part of the **SIM Absensi MTs Suguja** team project — a Flu
 - GitHub: [@Aldidwiirawan](https://github.com/Aldidwiirawan)
 - Portfolio: [aldidwiirawan.vercel.app](https://aldidwiirawan.vercel.app)
 - Email: aldidwiirawan2004@gmail.com
+
+---
+
+## 📦 Offline Demo APK (No Backend Credentials)
+
+The repository README does not publish demo email/password credentials. The mobile app's normal mode requires a configured Supabase project; parent login also reads school data from that backend.
+
+For UI evaluation only, this repository includes an isolated **offline demo build**. It uses fictional sample records and does not connect to Supabase, PostgreSQL, Firebase, OneSignal, or a real school system. It is not a replacement for a deployed attendance backend.
+
+### Build with GitHub Actions
+1. Open the repository's **Actions** tab.
+2. Select **Build Offline Demo APK**.
+3. Wait for the workflow to finish successfully.
+4. Open the completed run and download the **SIAB-Offline-Demo-APK** artifact.
+5. Extract the ZIP on your phone and install the APK. You may need to allow installation from your browser or file manager.
+
+### Demo roles
+- **Admin / Petugas Gerbang** — sample attendance totals and a simulated QR scan counter.
+- **Guru / Wali Kelas** — fictional class list, attendance totals, and non-persistent sample actions.
+- **Orang Tua / Wali Murid** — fictional child profile, sample attendance and announcements.
+
+Tap a role on the first screen; no real account or password is needed. The demo data is local and fictional. It does not perform real attendance, camera scanning, uploads, approvals, notifications, or server synchronization.

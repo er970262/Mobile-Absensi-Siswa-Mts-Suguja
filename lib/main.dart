@@ -7,25 +7,25 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'core/constants.dart';
 import 'data/services/onesignal_service.dart';
 import 'features/auth/auth_wrapper.dart';
+import 'demo_mode.dart';
+
+const bool _demoMode = bool.fromEnvironment('DEMO_MODE', defaultValue: false);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // 1. Load environment variables
-  await dotenv.load(fileName: '.env');
-
-  // 2. Initialize Indonesian date formatting
   await initializeDateFormatting('id_ID', null);
 
-  // 3. Initialize Supabase with environment variables
+  if (_demoMode) {
+    runApp(const DemoApp());
+    return;
+  }
+
+  await dotenv.load(fileName: '.env');
   await Supabase.initialize(
     url: AppConstants.supabaseUrl,
     anonKey: AppConstants.supabaseAnonKey,
   );
-
-  // 4. Initialize OneSignal Push Notifications
   await OneSignalService.initialize();
-
   runApp(const MyApp());
 }
 
@@ -37,8 +37,6 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: AppConstants.appName,
-
-      // Material 3 Theme
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -46,17 +44,12 @@ class MyApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
       ),
-
-      // Indonesian Localization
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('id', 'ID'),
-      ],
-
+      supportedLocales: const [Locale('id', 'ID')],
       home: const AuthWrapper(),
     );
   }

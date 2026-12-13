@@ -1,30 +1,41 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app_absensi_mts/main.dart';
+import 'package:app_absensi_mts/demo_mode.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('offline demo shows all available roles', (tester) async {
+    await tester.pumpWidget(const DemoApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('MTs Sunan Gunung Jati'), findsOneWidget);
+    expect(find.text('Admin / Petugas Gerbang'), findsOneWidget);
+    expect(find.text('Guru / Wali Kelas'), findsOneWidget);
+    expect(find.text('Orang Tua / Wali Murid'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('admin role opens the demo dashboard', (tester) async {
+    await tester.pumpWidget(const DemoApp());
+    await tester.tap(find.text('Admin / Petugas Gerbang'));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Dashboard Petugas'), findsOneWidget);
+    expect(find.text('Simulasikan pemindaian QR'), findsOneWidget);
+  });
+
+  testWidgets('teacher role opens the demo dashboard', (tester) async {
+    await tester.pumpWidget(const DemoApp());
+    await tester.tap(find.text('Guru / Wali Kelas'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dashboard Guru'), findsOneWidget);
+    expect(find.text('Daftar Presensi Kelas VII A'), findsOneWidget);
+  });
+
+  testWidgets('parent role opens the demo portal', (tester) async {
+    await tester.pumpWidget(const DemoApp());
+    await tester.tap(find.text('Orang Tua / Wali Murid'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Portal Orang Tua'), findsOneWidget);
+    expect(find.text('Informasi Siswa'), findsOneWidget);
   });
 }

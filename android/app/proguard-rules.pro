@@ -35,3 +35,7 @@
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+# 6. Flutter deferred-component hooks (not used by this standalone APK)
+# These optional Play Core APIs are absent because this app does not use Play Feature Delivery.
+-dontwarn com.google.android.play.core.**

@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Keep only the newest APK build running; avoid duplicate builds for intermediate commits.
+concurrency:
+  group: offline-demo-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -24,12 +29,19 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
 
+      - name: Verify Android build toolchain
+        run: |
+          java -version
+          flutter --version
+          grep '^distributionUrl=' android/gradle/wrapper/gradle-wrapper.properties
+
       - name: Create build-only environment placeholder
         run: |
-          printf '%s\n' 'SUPABASE_URL=https://demo.invalid' 'SUPABASE_ANON_KEY=offline-demo-not-used' 'APP_ENVIRONMENT=development' 'ONESIGNAL_APP_ID=' 'ONESIGNAL_REST_API_KEY=' > .env
+          printf '%s\\n' 'SUPABASE_URL=https://demo.invalid' 'SUPABASE_ANON_KEY=offline-demo-not-used' 'APP_ENVIRONMENT=development' 'ONESIGNAL_APP_ID=' 'ONESIGNAL_REST_API_KEY=' > .env
 
       - name: Install dependencies
         run: flutter pub get

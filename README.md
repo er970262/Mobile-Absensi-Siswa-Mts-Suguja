@@ -176,7 +176,8 @@ dart run flutter_launcher_icons
 | `SUPABASE_ANON_KEY` | ✅ | Supabase anon (public) key |
 | `APP_ENVIRONMENT` | ✅ | `development` or `production` |
 | `ONESIGNAL_APP_ID` | ✅ | OneSignal app ID |
-| `ONESIGNAL_REST_API_KEY` | ➖ | Local development only. In production, keep this key in Supabase Secrets for the Edge Function. |
+
+> **Security:** Keep the OneSignal REST API key only in Supabase Edge Function Secrets. Never add it to the mobile `.env` file or APK.
 
 > ⚠️ Never commit the `.env` file or real credentials to a public repository.
 

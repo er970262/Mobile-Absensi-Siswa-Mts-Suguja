@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import '../../core/constants.dart';
@@ -356,60 +354,23 @@ class OneSignalService {
       payload['included_segments'] = ['Total Subscriptions'];
     }
 
-    // 1. Primary: Try secure Supabase Edge Function (REST Key stays on backend)
+    // Send notifications only through the secured Supabase Edge Function.
+    // A OneSignal REST API key must never be bundled in a mobile application.
     try {
       final functionRes = await supabaseService.client.functions.invoke(
         'send-push',
         body: payload,
       );
-      if (functionRes.status == 200) {
+      if (functionRes.status >= 200 && functionRes.status < 300) {
         debugPrint('[OneSignal Push] Berhasil dikirim via Supabase Edge Function.');
         return true;
       }
-    } catch (_) {
-      // Edge function may not be deployed yet; fallback to direct REST if key is present
-    }
-
-    // 2. Fallback: Direct OneSignal REST API (Development / Testing only)
-    final restApiKey = AppConstants.onesignalRestApiKey;
-    if (restApiKey.isEmpty) {
       debugPrint(
-        '[OneSignal Push] Catatan: REST API Key tidak disimpan di aplikasi (Aman). '
-        'Gunakan Supabase Edge Function atau Webhook backend untuk memicu notifikasi push produksi.',
+        '[OneSignal Push] Edge Function menolak permintaan (HTTP ${functionRes.status}).',
       );
       return false;
-    }
-
-    try {
-      final url = Uri.parse('https://onesignal.com/api/v1/notifications');
-      final authHeader = restApiKey.startsWith('Key ') || restApiKey.startsWith('Basic ')
-          ? restApiKey
-          : (restApiKey.startsWith('os_v2_') ? 'Key $restApiKey' : 'Basic $restApiKey');
-
-      final response = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Authorization': authHeader,
-        },
-        body: jsonEncode(payload),
-      );
-
-      final body = jsonDecode(response.body) as Map<String, dynamic>;
-      final recipients = (body['recipients'] as num?)?.toInt() ?? 0;
-      final errors = body['errors'];
-
-      if ((response.statusCode == 200 || response.statusCode == 201) && errors == null) {
-        debugPrint('[OneSignal Push] Notifikasi berhasil dikirim ($recipients penerima)');
-        return true;
-      } else {
-        debugPrint(
-          '[OneSignal Push] Response OneSignal (${response.statusCode}): ${body['errors'] ?? body['id'] ?? response.body}',
-        );
-        return false;
-      }
     } catch (e) {
-      debugPrint('[OneSignal Push] Error saat mengirim notifikasi: $e');
+      debugPrint('[OneSignal Push] Edge Function tidak dapat diakses: $e');
       return false;
     }
   }

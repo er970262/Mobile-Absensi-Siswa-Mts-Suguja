@@ -351,7 +351,9 @@ class OneSignalService {
     } else if (targetSegments != null && targetSegments.isNotEmpty) {
       payload['included_segments'] = targetSegments;
     } else {
-      payload['included_segments'] = ['Total Subscriptions'];
+      // Never fall back to all subscriptions: an empty target must not broadcast.
+      debugPrint('[OneSignal Push] Batal kirim: tidak ada target penerima.');
+      return false;
     }
 
     // Send notifications only through the secured Supabase Edge Function.
@@ -362,6 +364,12 @@ class OneSignalService {
         body: payload,
       );
       if (functionRes.status >= 200 && functionRes.status < 300) {
+        final responseData = functionRes.data;
+        final recipients = responseData is Map ? responseData['recipients'] : null;
+        if (recipients is num && recipients <= 0) {
+          debugPrint('[OneSignal Push] Target-এর কোনো সক্রিয় subscriber পাওয়া যায়নি।');
+          return false;
+        }
         debugPrint('[OneSignal Push] Berhasil dikirim via Supabase Edge Function.');
         return true;
       }

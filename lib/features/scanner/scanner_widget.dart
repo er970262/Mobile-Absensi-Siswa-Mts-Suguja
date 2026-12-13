@@ -33,7 +33,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _controller = MobileScannerController(
-      facing: CameraFacing.front,
+      facing: CameraFacing.back,
       torchEnabled: false,
       formats: const [BarcodeFormat.qrCode],
       detectionSpeed: DetectionSpeed.unrestricted,

@@ -1,0 +1,40 @@
+name: Build Offline Demo APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-demo-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create build-only environment placeholder
+        run: |
+          printf '%s\n' 'SUPABASE_URL=https://demo.invalid' 'SUPABASE_ANON_KEY=offline-demo-not-used' 'APP_ENVIRONMENT=development' 'ONESIGNAL_APP_ID=' 'ONESIGNAL_REST_API_KEY=' > .env
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build offline demo APK
+        run: flutter build apk --release --dart-define=DEMO_MODE=true
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIAB-Offline-Demo-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30

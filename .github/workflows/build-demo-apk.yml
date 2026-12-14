@@ -53,8 +53,8 @@ jobs:
         run: flutter test --no-pub
 
       - name: Build offline demo APK
-        timeout-minutes: 30
-        run: flutter build apk --release --dart-define=DEMO_MODE=true --target-platform android-arm64 --no-shrink --no-pub --verbose
+        timeout-minutes: 35
+        run: flutter build apk --release --dart-define=DEMO_MODE=true --target-platform android-arm64 --no-shrink --no-pub
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

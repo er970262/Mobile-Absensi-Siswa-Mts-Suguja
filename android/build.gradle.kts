@@ -16,6 +16,14 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
+
+    // Release APK does not need library lint analysis; avoid memory-heavy
+    // lintVitalAnalyzeRelease tasks in Flutter plugin subprojects.
+    tasks.configureEach {
+        if (name.startsWith("lint")) {
+            enabled = false
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")

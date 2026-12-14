@@ -41,7 +41,7 @@ jobs:
 
       - name: Create build-only environment placeholder
         run: |
-          printf '%s\\n' 'SUPABASE_URL=https://demo.invalid' 'SUPABASE_ANON_KEY=offline-demo-not-used' 'APP_ENVIRONMENT=development' 'ONESIGNAL_APP_ID=' > .env
+          printf '%s\n' 'SUPABASE_URL=https://demo.invalid' 'SUPABASE_ANON_KEY=offline-demo-not-used' 'APP_ENVIRONMENT=development' 'ONESIGNAL_APP_ID=' > .env
 
       - name: Install dependencies
         run: flutter pub get

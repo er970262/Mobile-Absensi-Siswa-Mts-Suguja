@@ -15,6 +15,7 @@ permissions:
 jobs:
   build-demo-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,7 +41,7 @@ jobs:
 
       - name: Create build-only environment placeholder
         run: |
-          printf '%s\n' 'SUPABASE_URL=https://demo.invalid' 'SUPABASE_ANON_KEY=offline-demo-not-used' 'APP_ENVIRONMENT=development' 'ONESIGNAL_APP_ID=' > .env
+          printf '%s\\n' 'SUPABASE_URL=https://demo.invalid' 'SUPABASE_ANON_KEY=offline-demo-not-used' 'APP_ENVIRONMENT=development' 'ONESIGNAL_APP_ID=' > .env
 
       - name: Install dependencies
         run: flutter pub get
@@ -52,7 +53,8 @@ jobs:
         run: flutter test --no-pub
 
       - name: Build offline demo APK
-        run: flutter build apk --release --dart-define=DEMO_MODE=true
+        timeout-minutes: 30
+        run: flutter build apk --release --dart-define=DEMO_MODE=true --target-platform android-arm64 --no-shrink --no-pub --verbose
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
